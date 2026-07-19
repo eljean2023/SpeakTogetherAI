@@ -8,6 +8,7 @@ import SpeakerButton from './SpeakerButton';
  */
 export default function TurnBubble({ turn, sourceLang, targetLang, align, onReplay }) {
   const isRight = align === 'right';
+  const speakerLabel = `Person ${turn.side}`;
 
   return (
     <div className={`flex ${isRight ? 'justify-end' : 'justify-start'}`}>
@@ -18,15 +19,19 @@ export default function TurnBubble({ turn, sourceLang, targetLang, align, onRepl
             : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
         }`}
       >
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
-          {sourceLang.flag} {sourceLang.name}
+        <p className="mb-2 text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400">
+          {speakerLabel} {sourceLang.flag}
+        </p>
+
+        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+          Original ({sourceLang.name})
         </p>
         <p className="text-slate-900 dark:text-slate-100">{turn.originalText}</p>
 
         <div className="mt-2 flex items-start justify-between gap-2 border-t border-slate-200/70 pt-2 dark:border-slate-700/70">
           <div>
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-brand-400">
-              → {targetLang.flag} {targetLang.name}
+            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-400">
+              Translation ({targetLang.name})
             </p>
             <p className="text-brand-900 dark:text-brand-100">{turn.translatedText}</p>
           </div>

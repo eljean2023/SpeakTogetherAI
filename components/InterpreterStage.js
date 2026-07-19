@@ -3,9 +3,10 @@ import TurnBubble from './TurnBubble';
 import TypedTurnInput from './TypedTurnInput';
 
 const STATUS_LABEL = {
-  listening: 'Listening…',
-  translating: 'Translating…',
-  speaking: 'Speaking…',
+  listening: '🎤 Listening…',
+  processing: '⚙️ Processing…',
+  translating: '🌎 Translating…',
+  speaking: '🔊 Speaking…',
   idle: 'Paused',
   error: 'Having trouble listening — retrying…',
 };
@@ -22,6 +23,7 @@ export default function InterpreterStage({ state, languageA, languageB, onStop, 
   const langADef = getLanguage(languageA);
   const langBDef = getLanguage(languageB);
   const busy = state.status === 'translating' || state.status === 'speaking';
+  const waiting = state.status === 'listening' || state.status === 'processing';
   const fallbackLanguages = [languageA, languageB].filter((code) => !canListen(code));
 
   return (
@@ -31,20 +33,14 @@ export default function InterpreterStage({ state, languageA, languageB, onStop, 
           <span
             aria-hidden="true"
             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-              state.status === 'listening'
-                ? 'animate-pulse bg-brand-500'
-                : busy
-                ? 'bg-amber-500'
-                : 'bg-slate-300 dark:bg-slate-600'
+              waiting ? 'animate-pulse bg-brand-500' : busy ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-600'
             }`}
           />
           <div>
             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
               {STATUS_LABEL[state.status] || 'Ready'}
             </p>
-            {state.status === 'listening' && state.interimText && (
-              <p className="text-xs text-slate-400">“{state.interimText}”</p>
-            )}
+            {waiting && state.interimText && <p className="text-xs text-slate-400">“{state.interimText}”</p>}
           </div>
         </div>
         <button
@@ -81,15 +77,19 @@ export default function InterpreterStage({ state, languageA, languageB, onStop, 
       </div>
 
       {fallbackLanguages.length > 0 && (
-        <div className="flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-          {fallbackLanguages.map((code) => (
-            <TypedTurnInput
-              key={code}
-              languageDef={getLanguage(code)}
-              disabled={busy}
-              onSubmit={(text) => onSubmitText(code, text)}
-            />
-          ))}
+        <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+          {fallbackLanguages.map((code) => {
+            const languageDef = getLanguage(code);
+            return (
+              <div key={code} className="flex flex-col gap-1.5">
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  Voice input unavailable for {languageDef.name} in this browser. Type your message or use a
+                  supported speech engine.
+                </p>
+                <TypedTurnInput languageDef={languageDef} disabled={busy} onSubmit={(text) => onSubmitText(code, text)} />
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

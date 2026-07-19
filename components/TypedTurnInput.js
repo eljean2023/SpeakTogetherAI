@@ -24,7 +24,7 @@ export default function TypedTurnInput({ languageDef, onSubmit, disabled }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
         disabled={disabled}
-        placeholder={`Type in ${languageDef.flag} ${languageDef.name} — voice isn't supported for this language`}
+        placeholder={`Type in ${languageDef.flag} ${languageDef.name}`}
         className="flex-1 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
       />
       <button
